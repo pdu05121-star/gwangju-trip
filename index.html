@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>광주 1박 2일 커플 미식 여행 가이드</title>
+    <style>
+        /* 카카오톡 및 모바일 인앱 브라우저 완벽 호환 순수 CSS (외부 라이브러리 의존성 0%) */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #F8FAFC; color: #1E293B; line-height: 1.5; padding-bottom: 50px; max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+        
+        /* 터치 반응성 보장 */
+        button, a, input, label, .tab-btn, .detail-btn, .map-filter-btn { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+        /* Header */
+        header { position: sticky; top: 0; z-index: 40; background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #E2E8F0; padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+        .header-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .header-tag { font-size: 10px; font-weight: 700; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-title { font-size: 18px; font-weight: 800; color: #0F172A; }
+
+        /* Container */
+        main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+        /* Quick Pass Card */
+        .pass-card { background-color: #0F172A; color: #ffffff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .pass-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 10px; margin-bottom: 12px; }
+        .pass-title { font-size: 12px; font-weight: 700; color: #34D399; display: flex; align-items: center; gap: 6px; }
+        .pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .pass-box { background-color: rgba(30, 41, 59, 0.7); padding: 10px; border-radius: 10px; border: 1px solid #1E293B; }
+        .pass-label { font-size: 10px; color: #94A3B8; margin-bottom: 2px; }
+        .pass-val { font-size: 12px; font-weight: 700; color: #F8FAFC; }
+        .pass-hotel { font-size: 12px; color: #CBD5E1; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Nav Tabs */
+        .tabs { display: flex; background-color: #E2E8F0; padding: 4px; border-radius: 12px; font-size: 13px; font-weight: 600; width: 100%; }
+        .tab-btn { flex: 1; padding: 10px 0; border-radius: 8px; text-align: center; border: none; background: transparent; color: #64748B; cursor: pointer; transition: all 0.2s; }
+        .tab-btn.active { background-color: #ffffff; color: #0F172A; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+        /* Vector Map Box */
+        .map-card { background: #ffffff; border-radius: 16px; padding: 14px; border: 1px solid #E2E8F0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .map-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .map-title { font-size: 13px; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 6px; }
+        .map-btn-group { display: flex; gap: 4px; }
+        .map-filter-btn { font-size: 10px; padding: 4px 8px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; background: #F1F5F9; color: #64748B; }
+        .map-filter-btn.active { background: #0F172A; color: #ffffff; font-weight: 700; }
+        
+        .map-container { position: relative; width: 100%; height: 230px; background: #F1F5F9; border-radius: 12px; overflow: hidden; border: 1px solid #CBD5E1; }
+        .map-svg { width: 100%; height: 100%; }
+        .map-pin { cursor: pointer; transition: transform 0.2s; }
+        .map-pin:hover { transform: scale(1.2); }
+
+        .map-popup { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(255,255,255,0.96); backdrop-filter: blur(4px); padding: 10px 12px; border-radius: 10px; border: 1px solid #CBD5E1; box-shadow: 0 4px 6px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .map-popup.show { opacity: 1; pointer-events: auto; }
+        .popup-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; background: #F43F5E; }
+        .popup-title { font-size: 12px; font-weight: 700; color: #0F172A; margin-top: 2px; }
+        .popup-btn { background: #0F172A; color: #ffffff; font-size: 10px; font-weight: 700; padding: 6px 10px; border-radius: 6px; border: none; cursor: pointer; }
+
+        /* Item Cards */
+        .card { background: #ffffff; border-radius: 16px; padding: 16px; border: 1px solid #E2E8F0; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: all 0.2s; }
+        .card.completed { opacity: 0.45; filter: grayscale(50%); background-color: #F8FAFC; }
+        .card.completed .card-title { text-decoration: line-through; color: #94A3B8; }
+        
+        .card-row { display: flex; align-items: flex-start; gap: 12px; }
+        .checkbox { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: #059669; }
+        .card-content { flex: 1; }
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .time-badge { font-size: 10px; font-weight: 700; background: #F1F5F9; color: #64748B; padding: 2px 6px; border-radius: 4px; }
+        .cat-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; }
+        .cat-food { background: #FFE4E6; color: #E11D48; }
+        .cat-dessert { background: #FEF3C7; color: #D97706; }
+        .cat-spot { background: #CCFBF1; color: #0D9488; }
+        
+        .card-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .card-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+        .detail-btn { font-size: 11px; font-weight: 700; color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+        .card-address { font-size: 11px; color: #64748B; margin-bottom: 6px; }
+        .card-desc { font-size: 12px; color: #334155; line-height: 1.4; }
+
+        .map-links { display: flex; gap: 6px; margin-top: 8px; }
+        .map-link { flex: 1; text-align: center; padding: 6px 0; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600; }
+        .link-naver { background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; }
+        .link-kakao { background: #FEF3C7; border: 1px solid #FDE68A; color: #78350F; }
+
+        /* Bridge */
+        .bridge { text-align: center; font-size: 11px; color: #94A3B8; font-weight: 600; margin: -4px 0; }
+
+        /* Section hidden state */
+        .section-hidden { display: none !important; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-card { background: #ffffff; border-radius: 16px; width: 100%; max-width: 360px; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 12px; }
+        .modal-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+        .modal-close { background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; }
+        .modal-close-btn { width: 100%; margin-top: 12px; padding: 10px 0; background: #0F172A; color: #ffffff; font-size: 12px; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; }
+
+        /* Budget List */
+        .budget-box { background: #ffffff; border-radius: 16px; padding: 16px; border: 1px solid #E2E8F0; }
+        .budget-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; background: #F8FAFC; padding: 10px; border-radius: 10px; border: 1px solid #E2E8F0; margin-bottom: 12px; }
+        .budget-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #F1F5F9; font-size: 12px; }
+        .edit-btn { font-size: 10px; padding: 2px 6px; background: #F1F5F9; border-radius: 4px; border: none; font-weight: 700; color: #475569; cursor: pointer; }
+
+        /* Checklist */
+        .chk-input-box { display: flex; gap: 8px; margin-bottom: 12px; }
+        .chk-input { flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; outline: none; }
+        .chk-add-btn { background: #0F172A; color: #ffffff; font-weight: 700; font-size: 12px; padding: 0 14px; border-radius: 10px; border: none; cursor: pointer; }
+        .chk-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #F8FAFC; border-radius: 8px; margin-bottom: 4px; font-size: 12px; color: #334155; }
+
+        /* Todo List */
+        .todo-progress { height: 6px; background: #F1F5F9; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+        .todo-progress-bar { height: 100%; width: 0%; background: #059669; transition: width 0.3s; }
+        .todo-select { padding: 8px 6px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; background: #fff; color: #334155; outline: none; }
+        .todo-group-title { font-size: 11px; font-weight: 700; color: #64748B; margin: 10px 0 6px; display: flex; justify-content: space-between; }
+        .todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: #F8FAFC; border-radius: 8px; margin-bottom: 4px; font-size: 12px; color: #334155; }
+        .todo-item.done span { text-decoration: line-through; color: #94A3B8; }
+        .todo-text { flex: 1; word-break: break-all; }
+        .todo-del { background: none; border: none; color: #CBD5E1; font-size: 14px; padding: 0 4px; cursor: pointer; }
+        .todo-empty { font-size: 11px; color: #94A3B8; text-align: center; padding: 8px 0; }
+        .todo-reset { margin-top: 10px; width: 100%; background: none; border: 1px dashed #CBD5E1; color: #94A3B8; font-size: 11px; padding: 8px 0; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div>
+                <div class="header-tag">Couple Gourmet Trip</div>
+                <div class="header-title">광주 미식 여행 🍕</div>
+            </div>
+            <div id="sync-status" style="font-size: 11px; font-weight: 700; background-color: #F1F5F9; color: #334155; padding: 4px 10px; border-radius: 8px;">📱 이 기기에 저장</div>
+        </div>
+
+        <!-- Quick Pass Card -->
+        <div class="pass-card">
+            <div class="pass-header">
+                <span class="pass-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                    KTX 및 숙소 가이드
+                </span>
+                <span style="font-size: 11px; color: #94A3B8;">예산 약 42.8만원</span>
+            </div>
+            <div class="pass-grid">
+                <div class="pass-box">
+                    <div class="pass-label">1일차 (출발)</div>
+                    <div class="pass-val">용산 17:44 ➔ 광주송정 19:36</div>
+                </div>
+                <div class="pass-box">
+                    <div class="pass-label">2일차 (귀경)</div>
+                    <div class="pass-val">광주송정 20:50 ➔ 용산 22:54</div>
+                </div>
+            </div>
+            <div class="pass-hotel">
+                <span>🏨 숙소: <strong style="color: #fff;">온유호텔</strong> (신안동 / 47,000원)</span>
+                <span style="font-size: 10px; background: rgba(52,211,153,0.2); color: #34D399; padding: 2px 6px; border-radius: 10px; font-weight: bold;">가성비 최적</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button id="btn-prep" class="tab-btn active" onclick="switchTab('prep')" ontouchend="event.preventDefault(); switchTab('prep');">준비물</button>
+            <button id="btn-todo" class="tab-btn" onclick="switchTab('todo')" ontouchend="event.preventDefault(); switchTab('todo');">할일</button>
+            <button id="btn-day1" class="tab-btn" onclick="switchTab('day1')" ontouchend="event.preventDefault(); switchTab('day1');">1일차</button>
+            <button id="btn-day2" class="tab-btn" onclick="switchTab('day2')" ontouchend="event.preventDefault(); switchTab('day2');">2일차</button>
+            <button id="btn-budget" class="tab-btn" onclick="switchTab('budget')" ontouchend="event.preventDefault(); switchTab('budget');">가계부/팁</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Smart Vector Map (100% Embedded No external tile) -->
+        <div class="map-card">
+            <div class="map-head">
+                <span class="map-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                    스마트 동선 지도
+                </span>
+                <div class="map-btn-group">
+                    <button id="map-btn-all" class="map-filter-btn active" onclick="filterMap('all')" ontouchend="event.preventDefault(); filterMap('all');">전체</button>
+                    <button id="map-btn-day1" class="map-filter-btn" onclick="filterMap('day1')" ontouchend="event.preventDefault(); filterMap('day1');">1일차</button>
+                    <button id="map-btn-day2" class="map-filter-btn" onclick="filterMap('day2')" ontouchend="event.preventDefault(); filterMap('day2');">2일차</button>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <svg class="map-svg" viewBox="0 0 400 230">
+                    <rect width="100%" height="100%" fill="#F8FAFC" />
+                    <!-- Area Landmark Background Guides -->
+                    <path d="M 30,180 Q 90,130 180,120 T 360,100" fill="none" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
+                    <text x="250" y="90" fill="#CBD5E1" font-size="10" font-weight="bold">광주 동구 (ACC/동명동)</text>
+                    <text x="50" y="200" fill="#CBD5E1" font-size="10" font-weight="bold">광산구 (송정역/서울곱창)</text>
+                    <text x="170" y="28" fill="#CBD5E1" font-size="10" font-weight="bold">북구 (양산동 25시참숯구이)</text>
+
+                    <!-- Polylines & Pins rendered via JS -->
+                    <g id="route-lines"></g>
+                    <g id="route-pins"></g>
+                </svg>
+
+                <div id="map-popup" class="map-popup">
+                    <div>
+                        <span id="popup-day-badge" class="popup-badge">1일차</span>
+                        <div id="popup-title" class="popup-title">장소를 선택하세요</div>
+                    </div>
+                    <button id="popup-scroll-btn" class="popup-btn">위치 보기 ➔</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: PREPARATION & CHECKLIST -->
+        <section id="tab-prep">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 12px;">
+                    <span style="font-size: 13px; font-weight: 800; color: #0F172A;">🎒 여행 필수 준비물 체크리스트</span>
+                    <span style="font-size: 10px; color: #94A3B8;">자동 체크</span>
+                </div>
+
+                <div class="chk-input-box">
+                    <input id="custom-item-input" type="text" placeholder="추가할 준비물 입력..." class="chk-input">
+                    <button onclick="addCustomItem()" class="chk-add-btn">추가</button>
+                </div>
+
+                <div style="margin-bottom: 10px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 6px;">사전 예약 및 어플</div>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p1"> <span>테이블링 앱 설치 (25시 참숯구이 16시 원격줄서기)</span></label>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p2"> <span>떡/빵 포장용 보온보냉백 + 보냉제 챙기기</span></label>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p3"> <span>KTX 승차권 확인 및 캡처</span></label>
+                </div>
+
+                <div style="border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 6px;">의류 & 개인 용품</div>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p4"> <span>편한 잠옷 & 속옷/양말</span></label>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p5"> <span>세면도구 & 폼클렌징</span></label>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p6"> <span>기초 화장품 & 선크림</span></label>
+                    <label class="chk-item"><input type="checkbox" class="checkbox" data-prep="p7"> <span>스마트폰 충전기/보조배터리</span></label>
+                </div>
+
+                <div id="custom-checklist-container" style="border-top: 1px solid #F1F5F9; padding-top: 10px; display: none;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 6px;">나만의 준비물</div>
+                    <div id="custom-checklist-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: TODO LIST -->
+        <section id="tab-todo" class="section-hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 10px;">
+                    <span style="font-size: 13px; font-weight: 800; color: #0F172A;">✅ 할일 리스트</span>
+                    <span id="todo-count" style="font-size: 11px; font-weight: 700; color: #059669;">0/0</span>
+                </div>
+                <div class="todo-progress"><div id="todo-progress-bar" class="todo-progress-bar"></div></div>
+
+                <div class="chk-input-box">
+                    <select id="todo-group-select" class="todo-select">
+                        <option value="before">여행 전</option>
+                        <option value="day1">1일차</option>
+                        <option value="day2">2일차</option>
+                    </select>
+                    <input id="todo-input" type="text" placeholder="할일 입력..." class="chk-input">
+                    <button onclick="addTodo()" class="chk-add-btn">추가</button>
+                </div>
+
+                <div id="todo-list"></div>
+                <button onclick="resetTodos()" class="todo-reset">기본 할일로 초기화</button>
+            </div>
+        </section>
+
+        <!-- TAB 2: DAY 1 TIMELINE -->
+        <section id="tab-day1" class="section-hidden">
+            <!-- 1-1 -->
+            <div id="card-1-1" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-1-1" onchange="toggleComplete('card-1-1', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">19:36</span>
+                            <span class="cat-badge cat-spot">도착</span>
+                        </div>
+                        <div id="title-1-1" class="card-title">광주송정역 도착 🚆</div>
+                        <div class="card-address">광주 광산구 상무대로 201</div>
+                        <div class="card-desc" style="background: #F8FAFC; padding: 8px; border-radius: 8px; border: 1px solid #E2E8F0;">
+                            💡 역 도착 즉시 북구 양산동 '25시참숯구이'로 택시 이동 (약 35~40분, ~18,000원)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚕 택시 약 38분 (15.2km) ➔</div>
+
+            <!-- 1-2 -->
+            <div id="card-1-2" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-1-2" onchange="toggleComplete('card-1-2', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">20:20~22:00</span>
+                            <span class="cat-badge cat-food">식당</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-1-2" class="card-title">25시 참숯구이 🥩</div>
+                            <button onclick="openModal('spot-1')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 북구 양산택지로 138</div>
+                        <div class="card-desc"><b>추천:</b> 오돌뼈(15,000원), 된장삼겹(15,000원), 잔치국수(5,000원)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/25시참숯구이" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/25시참숯구이" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚕 택시 약 15분 (6.8km) ➔</div>
+
+            <!-- 1-3 -->
+            <div id="card-1-3" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-1-3" onchange="toggleComplete('card-1-3', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">22:20~</span>
+                            <span class="cat-badge cat-spot">숙소</span>
+                        </div>
+                        <div id="title-1-3" class="card-title">온유호텔 🏨</div>
+                        <div class="card-address">광주 북구 무등로 202 (신안동)</div>
+                        <div class="card-desc">가성비 훌륭한 4만원대 깨끗한 숙소</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DAY 2 TIMELINE -->
+        <section id="tab-day2" class="section-hidden">
+            <!-- 2-1 -->
+            <div id="card-2-1" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-1" onchange="toggleComplete('card-2-1', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">10:30~11:30</span>
+                            <span class="cat-badge cat-food">식당</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-1" class="card-title">산수쌈밥 동명점 🥬</div>
+                            <button onclick="openModal('spot-2')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 동구 동명로 67-1</div>
+                        <div class="card-desc"><b>추천:</b> 우렁쌈밥 정식 (1인 11,000원)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/산수쌈밥 동명점" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/산수쌈밥 동명점" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚶 도보 약 5분 (350m) ➔</div>
+
+            <!-- 2-2 -->
+            <div id="card-2-2" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-2" onchange="toggleComplete('card-2-2', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">11:40~12:10</span>
+                            <span class="cat-badge cat-dessert">디저트/포장</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-2" class="card-title">창억떡 동명본점 🍡</div>
+                            <button onclick="openModal('spot-3')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 동구 경양로 275</div>
+                        <div class="card-desc"><b>시그니처:</b> 호박인절미 (파우치 3,500원~)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/창억떡 동명점" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/창억떡 동명점" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚶 도보 약 10분 (700m) ➔</div>
+
+            <!-- 2-3 -->
+            <div id="card-2-3" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-3" onchange="toggleComplete('card-2-3', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">12:20~13:40</span>
+                            <span class="cat-badge cat-spot">볼거리</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-3" class="card-title">국립아시아문화전당 (ACC) 🏛️</div>
+                            <button onclick="openModal('spot-acc')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 동구 문화전당로 38</div>
+                        <div class="card-desc"><b>놀거리:</b> 미디어아트 무료 전시 & 하늘마당 커플 산책</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/국립아시아문화전당" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/국립아시아문화전당" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚶 도보 약 8분 (550m) ➔</div>
+
+            <!-- 2-4 -->
+            <div id="card-2-4" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-4" onchange="toggleComplete('card-2-4', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">14:00~15:00</span>
+                            <span class="cat-badge cat-food">식당</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-4" class="card-title">행복한 담벼락 🍜</div>
+                            <button onclick="openModal('spot-4')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 동구 서석로85번길 8-6</div>
+                        <div class="card-desc"><b>추천:</b> 크림순대국밥(10,000원), 삼겹비빔밥(9,500원)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/행복한담벼락" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/행복한담벼락" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚶 도보 약 10분 (650m) ➔</div>
+
+            <!-- 2-5 -->
+            <div id="card-2-5" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-5" onchange="toggleComplete('card-2-5', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">15:10~15:40</span>
+                            <span class="cat-badge cat-dessert">디저트/포장</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-5" class="card-title">베비에르 문화전당점 🥐</div>
+                            <button onclick="openModal('spot-5')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 동구 문화전당로 31-1</div>
+                        <div class="card-desc"><b>시그니처:</b> 마왕파이(1,400원), 바게트토스트</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/베비에르 문화전당점" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/베비에르 문화전당점" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚕 택시 약 8분 (2.8km) ➔</div>
+
+            <!-- 2-6 -->
+            <div id="card-2-6" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-6" onchange="toggleComplete('card-2-6', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">16:00~17:20</span>
+                            <span class="cat-badge cat-dessert">카페</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-6" class="card-title">어론커피 ☕</div>
+                            <button onclick="openModal('spot-6')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 북구 서암대로 194</div>
+                        <div class="card-desc"><b>추천:</b> 에스프레소 오네로소(4,000원)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/어론커피" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/어론커피" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bridge">🚕 택시 약 25분 (12km) ➔</div>
+
+            <!-- 2-7 -->
+            <div id="card-2-7" class="card">
+                <div class="card-row">
+                    <input type="checkbox" data-card="card-2-7" onchange="toggleComplete('card-2-7', this)" class="checkbox">
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="time-badge">18:00~19:30</span>
+                            <span class="cat-badge cat-food">식당</span>
+                        </div>
+                        <div class="card-title-row">
+                            <div id="title-2-7" class="card-title">서울곱창 🍺</div>
+                            <button onclick="openModal('spot-7')" class="detail-btn">상세 가이드 ➔</button>
+                        </div>
+                        <div class="card-address">광주 광산구 송정로15번길 71</div>
+                        <div class="card-desc"><b>추천:</b> 곱창구이(21,000원)</div>
+                        <div class="map-links">
+                            <a href="https://map.naver.com/v5/search/서울곱창 광주" target="_blank" class="map-link link-naver">네이버지도</a>
+                            <a href="https://map.kakao.com/link/search/서울곱창 광주" target="_blank" class="map-link link-kakao">카카오맵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pass-card" style="background: #0F172A;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+                    <div>
+                        <div style="font-weight: 800; color: #fff;">20:50 광주송정역 출발 🚆</div>
+                        <div style="font-size: 11px; color: #94A3B8;">서울 용산역 22:54 도착</div>
+                    </div>
+                    <span style="background: #10B981; color: #fff; font-weight: bold; padding: 4px 10px; border-radius: 6px; font-size: 11px;">여행 완료</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: BUDGET -->
+        <section id="tab-budget" class="section-hidden">
+            <div class="budget-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 12px;">
+                    <span style="font-size: 13px; font-weight: 800; color: #0F172A;">🧮 예산 vs 실제 지출 비교</span>
+                    <span style="font-size: 11px; color: #94A3B8;">2인 기준</span>
+                </div>
+
+                <div class="budget-grid">
+                    <div>
+                        <div style="font-size: 10px; color: #94A3B8;">총 예상 예산</div>
+                        <div id="total-expected-display" style="font-size: 12px; font-weight: 800; color: #334155;">428,000원</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 10px; color: #94A3B8;">실제 총 지출</div>
+                        <div id="total-actual-display" style="font-size: 12px; font-weight: 800; color: #059669;">0원</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 10px; color: #94A3B8;">차액 (절감/초과)</div>
+                        <div id="total-diff-display" style="font-size: 12px; font-weight: 800; color: #64748B;">0원</div>
+                    </div>
+                </div>
+
+                <div id="budget-items-list">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DETAIL MODAL -->
+    <div id="detail-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div id="modal-title" class="modal-title">상세 정보</div>
+                <button onclick="closeModal()" class="modal-close">✕</button>
+            </div>
+            <div id="modal-body" style="font-size: 12px; color: #475569;"></div>
+            <button onclick="closeModal()" class="modal-close-btn">닫기</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        // 글로벌 스코프 이벤트 핸들러 등록 및 iOS Touch Event 대응 강화
+        window.switchTab = function(tabId) {
+            var tabs = ['prep', 'todo', 'day1', 'day2', 'budget'];
+            for (var i = 0; i < tabs.length; i++) {
+                var t = tabs[i];
+                var btn = document.getElementById('btn-' + t);
+                var sec = document.getElementById('tab-' + t);
+                if (t === tabId) {
+                    if (sec) { sec.classList.remove('section-hidden'); sec.style.display = 'block'; }
+                    if (btn) btn.classList.add('active');
+                } else {
+                    if (sec) { sec.classList.add('section-hidden'); sec.style.display = 'none'; }
+                    if (btn) btn.classList.remove('active');
+                }
+            }
+        };
+
+        // ===== 공통 저장소: 이 기기(localStorage) + 둘이 연동(/api/state) =====
+        var STORE_KEY = 'gwangju-trip-state-v1';
+        var state = null;
+
+        function freshState() {
+            return { updatedAt: 0, prep: {}, custom: [], cards: {}, budget: {}, todos: JSON.parse(JSON.stringify(defaultTodos)) };
+        }
+
+        function normalize(s) {
+            var base = freshState();
+            if (!s || typeof s !== 'object') return base;
+            ['prep', 'cards', 'budget'].forEach(function(k) { if (s[k] && typeof s[k] === 'object') base[k] = s[k]; });
+            if (Array.isArray(s.custom)) base.custom = s.custom;
+            if (Array.isArray(s.todos)) base.todos = s.todos;
+            base.updatedAt = Number(s.updatedAt) || 0;
+            return base;
+        }
+
+        function loadLocal() {
+            try {
+                var raw = localStorage.getItem(STORE_KEY);
+                if (raw) return normalize(JSON.parse(raw));
+                // 이전 버전에서 저장한 할일 가져오기
+                var oldTodos = localStorage.getItem('gwangju-trip-todos-v1');
+                if (oldTodos) { var s = freshState(); s.todos = JSON.parse(oldTodos); return s; }
+            } catch (e) {}
+            return freshState();
+        }
+
+        function saveLocal() {
+            try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        // 변경이 생길 때마다 호출: 저장 + 상대방에게 전송
+        function commit() {
+            state.updatedAt = Date.now();
+            saveLocal();
+            pushRemote();
+        }
+
+        function renderAll() {
+            renderPrep();
+            renderCards();
+            window.renderTodos();
+            window.renderBudgetTable();
+        }
+
+        // ----- 연동 -----
+        var syncOn = false, pushTimer = null, pushing = false, pendingPush = false;
+
+        function setSyncStatus(on) {
+            syncOn = on;
+            var el = document.getElementById('sync-status');
+            if (!el) return;
+            el.textContent = on ? '🔗 둘이 연동 중' : '📱 이 기기에 저장';
+            el.style.background = on ? '#ECFDF5' : '#F1F5F9';
+            el.style.color = on ? '#047857' : '#334155';
+        }
+
+        function adoptRemote(remote) {
+            if (!remote || !remote.updatedAt) return;
+            if (remote.updatedAt > state.updatedAt && !pendingPush) {
+                state = normalize(remote);
+                saveLocal();
+                renderAll();
+            }
+        }
+
+        function pullRemote() {
+            if (!window.fetch || location.protocol === 'file:') return;
+            fetch('/api/state', { cache: 'no-store' })
+                .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function(remote) {
+                    setSyncStatus(true);
+                    if (!remote) { if (state.updatedAt) pushRemote(); return; }
+                    adoptRemote(remote);
+                })
+                .catch(function() { setSyncStatus(false); });
+        }
+
+        function pushRemote() {
+            if (!window.fetch || location.protocol === 'file:') return;
+            pendingPush = true;
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(function() {
+                if (pushing) { pushRemote(); return; }
+                pushing = true;
+                fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) })
+                    .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                    .then(function(saved) { pendingPush = false; setSyncStatus(true); adoptRemote(saved); })
+                    .catch(function() { pendingPush = false; setSyncStatus(false); })
+                    .then(function() { pushing = false; });
+            }, 400);
+        }
+
+        // ----- 준비물 -----
+        function renderPrep() {
+            var boxes = document.querySelectorAll('input[data-prep]');
+            for (var i = 0; i < boxes.length; i++) boxes[i].checked = !!state.prep[boxes[i].getAttribute('data-prep')];
+
+            var container = document.getElementById('custom-checklist-container');
+            var list = document.getElementById('custom-checklist-list');
+            if (!container || !list) return;
+            list.innerHTML = '';
+            container.style.display = state.custom.length ? 'block' : 'none';
+            state.custom.forEach(function(item, idx) {
+                var row = document.createElement('label');
+                row.className = 'chk-item';
+                var cb = document.createElement('input');
+                cb.type = 'checkbox'; cb.className = 'checkbox'; cb.checked = !!item.done;
+                cb.onchange = function() { state.custom[idx].done = cb.checked; commit(); };
+                var span = document.createElement('span');
+                span.className = 'todo-text'; span.textContent = item.text;
+                var del = document.createElement('button');
+                del.className = 'todo-del'; del.textContent = '✕';
+                del.onclick = function(ev) { ev.preventDefault(); state.custom.splice(idx, 1); commit(); renderPrep(); };
+                row.appendChild(cb); row.appendChild(span); row.appendChild(del);
+                list.appendChild(row);
+            });
+        }
+
+        // ----- 일정 카드 완료 체크 -----
+        function renderCards() {
+            var boxes = document.querySelectorAll('input[data-card]');
+            for (var i = 0; i < boxes.length; i++) {
+                var id = boxes[i].getAttribute('data-card');
+                var done = !!state.cards[id];
+                boxes[i].checked = done;
+                var card = document.getElementById(id);
+                if (card) card.classList.toggle('completed', done);
+            }
+        }
+
+        window.toggleComplete = function(cardId, el) {
+            var card = document.getElementById(cardId);
+            var done = el ? el.checked : !state.cards[cardId];
+            state.cards[cardId] = done;
+            if (card) card.classList.toggle('completed', done);
+            commit();
+        };
+
+        var modalData = {
+            'spot-1': { 
+                title: '25시 참숯구이 🥩', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 북구 양산택지로 138</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🔥 필수 주문 조합</p><p>• 오돌뼈 (15,000원) - 2인 기본</p><p>• 된장삼겹 (15,000원) - 1인 추가 추천</p><p>• 잔치국수 (5,000원) - 대야급 양, 필수 마무리!</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 커플 맞춤 꿀팁</p><p>• 오후 4시부터 <b>테이블링 앱 원격줄서기</b> 오픈! 기차 안에서 먼저 체크 필수.</p></div></div>' 
+            },
+            'spot-2': { 
+                title: '산수쌈밥 동명점 🥬', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 동명로 67-1</p><div style="background: #ECFDF5; padding: 10px; border-radius: 8px; color: #065F46;"><p style="font-weight: 800; margin-bottom: 2px;">🍱 대표 메뉴</p><p>• 우렁쌈밥 정식 (1인 11,000원)</p><p>구성: 수육 + 우렁무침 + 강된장 + 싱싱한 모둠 쌈채소</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 방문 꿀팁</p><p>• 오전 10시 30분 오픈 직후 방문하면 정갈하게 속 편한 한상을 웨이팅 없이 즐길 수 있습니다.</p></div></div>' 
+            },
+            'spot-3': { 
+                title: '창억떡 동명본점 🍡', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 경양로 275</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 2px;">🎁 시그니처 추천</p><p>• 호박인절미 (파우치 3,500원~ / 선물용 10,000원~)</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 보관 꿀팁</p><p>• 폭신한 카스텔라 고물에 쫄깃한 단호박 찹쌀이 진수! 상온 보관 시에도 쫄깃함이 지속됩니다.</p></div></div>' 
+            },
+            'spot-acc': { 
+                title: '국립아시아문화전당 (ACC) 🏛️', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 문화전당로 38</p><div style="background: #CCFBF1; padding: 10px; border-radius: 8px; color: #115E59;"><p style="font-weight: 800; margin-bottom: 2px;">🎨 핵심 코스</p><p>1. <b>문화창조원:</b> 미디어아트 무료 전시 감상</p><p>2. <b>하늘마당:</b> 탁 트인 옥상정원 커플 산책</p></div></div>' 
+            },
+            'spot-4': { 
+                title: '행복한 담벼락 🍜', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 서석로85번길 8-6</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🍽️ 인기 메뉴</p><p>• 크림순대국밥 (10,000원) - 들깨+크림의 진한 칼칼함</p><p>• 삼겹비빔밥 (9,500원)</p></div></div>' 
+            },
+            'spot-5': { 
+                title: '베비에르 문화전당점 🥐', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 문화전당로 31-1</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 2px;">🥖 시그니처</p><p>• 마왕파이 (1,400원 / 선물세트 12,200원)</p></div></div>' 
+            },
+            'spot-6': { 
+                title: '어론커피 ☕', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 북구 서암대로 194</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 2px;">☕ 대표 음료</p><p>• 에스프레소 오네로소 (4,000원)</p></div></div>' 
+            },
+            'spot-7': { 
+                title: '서울곱창 🍺', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 광산구 송정로15번길 71</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🔥 백종원의 3대천왕 맛집</p><p>• 곱창구이 (21,000원) - 진한 연탄 불향</p></div></div>' 
+            }
+        };
+
+        window.openModal = function(key) {
+            var data = modalData[key];
+            if (data) {
+                var titleEl = document.getElementById('modal-title');
+                var bodyEl = document.getElementById('modal-body');
+                var modalEl = document.getElementById('detail-modal');
+                if (titleEl) titleEl.innerText = data.title;
+                if (bodyEl) bodyEl.innerHTML = data.content;
+                if (modalEl) modalEl.style.display = 'flex';
+            }
+        };
+
+        window.closeModal = function() {
+            var modalEl = document.getElementById('detail-modal');
+            if (modalEl) modalEl.style.display = 'none';
+        };
+
+        window.addCustomItem = function() {
+            var input = document.getElementById('custom-item-input');
+            if (!input) return;
+            var val = input.value.trim();
+            if (!val) return;
+            state.custom.push({ text: val, done: false });
+            commit();
+            renderPrep();
+            input.value = '';
+        };
+
+        var defaultBudgets = [
+            { id: 'b1', name: '🚆 KTX 왕복 기차표 (2인)', expected: 160000, actual: 0 },
+            { id: 'b2', name: '🚕 시내 교통비', expected: 35000, actual: 0 },
+            { id: 'b3', name: '🏨 온유호텔 (1박)', expected: 47000, actual: 0 },
+            { id: 'b4', name: '🥩 25시 참숯구이', expected: 58000, actual: 0 },
+            { id: 'b5', name: '🥬 산수쌈밥', expected: 22000, actual: 0 },
+            { id: 'b6', name: '🍜 행복한 담벼락', expected: 24000, actual: 0 },
+            { id: 'b7', name: '🍺 서울곱창', expected: 35000, actual: 0 },
+            { id: 'b8', name: '🍡 창억떡 + 베비에르 포장', expected: 35000, actual: 0 },
+            { id: 'b9', name: '☕ 어론커피', expected: 12000, actual: 0 }
+        ];
+
+        window.renderBudgetTable = function() {
+            var container = document.getElementById('budget-items-list');
+            if (!container) return;
+            container.innerHTML = '';
+            var totalExp = 0, totalAct = 0;
+
+            for (var index = 0; index < defaultBudgets.length; index++) {
+                var item = { name: defaultBudgets[index].name, expected: defaultBudgets[index].expected, actual: Number(state.budget[defaultBudgets[index].id]) || 0 };
+                totalExp += item.expected;
+                totalAct += item.actual;
+
+                var row = document.createElement('div');
+                row.className = "budget-row";
+                row.innerHTML = '<div style="flex: 1;"><div style="font-weight: 700; color: #334155;">' + item.name + '</div><div style="font-size: 11px; color: #64748B;">예상: ' + item.expected.toLocaleString() + '원 | 실제: <strong style="color: ' + (item.actual > 0 ? '#059669' : '#94A3B8') + '">' + (item.actual > 0 ? item.actual.toLocaleString() + '원' : '미입력') + '</strong></div></div><button onclick="editActualAmount(' + index + ')" class="edit-btn">✏️ 수정</button>';
+                container.appendChild(row);
+            }
+
+            var expEl = document.getElementById('total-expected-display');
+            var actEl = document.getElementById('total-actual-display');
+            if (expEl) expEl.innerText = totalExp.toLocaleString() + '원';
+            if (actEl) actEl.innerText = totalAct.toLocaleString() + '원';
+            
+            var diff = totalAct - totalExp;
+            var diffEl = document.getElementById('total-diff-display');
+            if (diffEl) {
+                if (totalAct === 0) {
+                    diffEl.innerText = '0원';
+                    diffEl.style.color = '#64748B';
+                } else if (diff <= 0) {
+                    diffEl.innerText = Math.abs(diff).toLocaleString() + '원 절감';
+                    diffEl.style.color = '#059669';
+                } else {
+                    diffEl.innerText = diff.toLocaleString() + '원 초과';
+                    diffEl.style.color = '#E11D48';
+                }
+            }
+        };
+
+        window.editActualAmount = function(index) {
+            var item = defaultBudgets[index];
+            var current = Number(state.budget[item.id]) || 0;
+            var input = prompt('[' + item.name + ']\n실제 지출 금액을 입력해주세요 (원):', current || item.expected);
+            if (input !== null) {
+                var parsed = parseInt(input, 10);
+                if (!isNaN(parsed) && parsed >= 0) {
+                    state.budget[item.id] = parsed;
+                    commit();
+                    window.renderBudgetTable();
+                }
+            }
+        };
+
+        var mapLocations = [
+            { id: 'card-1-1', day: 'day1', num: 1, name: '광주송정역', x: 60, y: 170, color: '#F43F5E' },
+            { id: 'card-1-2', day: 'day1', num: 2, name: '25시 참숯구이', x: 200, y: 40, color: '#F43F5E' },
+            { id: 'card-1-3', day: 'day1', num: 3, name: '온유호텔', x: 230, y: 90, color: '#F43F5E' },
+            { id: 'card-2-1', day: 'day2', num: 1, name: '산수쌈밥 동명점', x: 320, y: 115, color: '#059669' },
+            { id: 'card-2-2', day: 'day2', num: 2, name: '창억떡 동명점', x: 310, y: 105, color: '#059669' },
+            { id: 'card-2-3', day: 'day2', num: 3, name: 'ACC', x: 280, y: 130, color: '#059669' },
+            { id: 'card-2-4', day: 'day2', num: 4, name: '행복한 담벼락', x: 295, y: 140, color: '#059669' },
+            { id: 'card-2-5', day: 'day2', num: 5, name: '베비에르', x: 275, y: 145, color: '#059669' },
+            { id: 'card-2-6', day: 'day2', num: 6, name: '어론커피', x: 220, y: 100, color: '#059669' },
+            { id: 'card-2-7', day: 'day2', num: 7, name: '서울곱창', x: 75, y: 185, color: '#059669' }
+        ];
+
+        window.renderVectorMap = function(filter) {
+            var lineGroup = document.getElementById('route-lines');
+            var pinGroup = document.getElementById('route-pins');
+            if (!lineGroup || !pinGroup) return;
+            
+            lineGroup.innerHTML = '';
+            pinGroup.innerHTML = '';
+
+            ['all', 'day1', 'day2'].forEach(function(f) {
+                var btn = document.getElementById('map-btn-' + f);
+                if (btn) {
+                    if (f === filter) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                }
+            });
+
+            if (filter === 'all' || filter === 'day1') {
+                var day1Locs = mapLocations.filter(function(l) { return l.day === 'day1'; });
+                var pointsStr1 = day1Locs.map(function(l) { return l.x + ',' + l.y; }).join(' ');
+                lineGroup.innerHTML += '<polyline points="' + pointsStr1 + '" fill="none" stroke="#FDA4AF" stroke-width="3" stroke-dasharray="4" />';
+            }
+
+            if (filter === 'all' || filter === 'day2') {
+                var day2Locs = mapLocations.filter(function(l) { return l.day === 'day2'; });
+                var pointsStr2 = day2Locs.map(function(l) { return l.x + ',' + l.y; }).join(' ');
+                lineGroup.innerHTML += '<polyline points="' + pointsStr2 + '" fill="none" stroke="#6EE7B7" stroke-width="3" stroke-dasharray="4" />';
+            }
+
+            mapLocations.forEach(function(loc) {
+                if (filter === 'all' || loc.day === filter) {
+                    var pinSvg = '<g class="map-pin" onclick="selectMapPin(\'' + loc.id + '\')" ontouchend="event.preventDefault(); selectMapPin(\'' + loc.id + '\');">' +
+                        '<circle cx="' + loc.x + '" cy="' + loc.y + '" r="11" fill="' + loc.color + '" stroke="#FFFFFF" stroke-width="2"/>' +
+                        '<text x="' + loc.x + '" y="' + (loc.y + 4) + '" fill="#FFFFFF" font-size="9" font-weight="bold" text-anchor="middle">' + loc.num + '</text>' +
+                        '<text x="' + loc.x + '" y="' + (loc.y - 14) + '" fill="#334155" font-size="8" font-weight="bold" text-anchor="middle" stroke="#FFFFFF" stroke-width="2" paint-order="stroke">' + loc.name + '</text>' +
+                        '</g>';
+                    pinGroup.innerHTML += pinSvg;
+                }
+            });
+        };
+
+        window.selectMapPin = function(cardId) {
+            var loc = mapLocations.find(function(l) { return l.id === cardId; });
+            if (!loc) return;
+
+            var popup = document.getElementById('map-popup');
+            var dayBadge = document.getElementById('popup-day-badge');
+            var title = document.getElementById('popup-title');
+            var scrollBtn = document.getElementById('popup-scroll-btn');
+
+            if (dayBadge) {
+                dayBadge.innerText = loc.day === 'day1' ? '1일차' : '2일차';
+                dayBadge.style.background = loc.day === 'day1' ? '#F43F5E' : '#059669';
+            }
+            if (title) title.innerText = loc.num + '. ' + loc.name;
+            
+            if (scrollBtn) {
+                scrollBtn.onclick = function() {
+                    window.switchTab(loc.day);
+                    setTimeout(function() {
+                        var el = document.getElementById(cardId);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                };
+            }
+
+            if (popup) popup.classList.add('show');
+        };
+
+        window.filterMap = function(dayFilter) {
+            window.renderVectorMap(dayFilter);
+        };
+
+        // ===== 할일 리스트 (앱을 닫아도 유지되도록 localStorage 저장) =====
+        var todoGroups = [
+            { key: 'before', label: '📅 여행 전' },
+            { key: 'day1', label: '🚆 1일차' },
+            { key: 'day2', label: '🍽️ 2일차' }
+        ];
+        var defaultTodos = [
+            { group: 'before', text: 'KTX 왕복 예매 (용산 17:44 / 광주송정 20:50)', done: false },
+            { group: 'before', text: '온유호텔 1박 예약 확인', done: false },
+            { group: 'before', text: 'ACC 문화창조원 전시 일정·휴관일 확인', done: false },
+            { group: 'day1', text: '16시 테이블링 25시참숯구이 원격줄서기', done: false },
+            { group: 'day1', text: '송정역 도착 후 택시 잡기', done: false },
+            { group: 'day2', text: '체크아웃 전 짐 챙기기', done: false },
+            { group: 'day2', text: '창억떡·베비에르 포장 후 보냉백에 넣기', done: false },
+            { group: 'day2', text: '20:50 기차 시간 맞춰 송정역 이동', done: false }
+        ];
+        window.renderTodos = function() {
+            var list = document.getElementById('todo-list');
+            if (!list) return;
+            list.innerHTML = '';
+            var doneCount = 0;
+
+            todoGroups.forEach(function(g) {
+                var items = [];
+                state.todos.forEach(function(t, i) { if (t.group === g.key) items.push(i); });
+                var groupDone = items.filter(function(i) { return state.todos[i].done; }).length;
+                doneCount += groupDone;
+
+                var title = document.createElement('div');
+                title.className = 'todo-group-title';
+                title.innerHTML = '<span>' + g.label + '</span><span>' + groupDone + '/' + items.length + '</span>';
+                list.appendChild(title);
+
+                if (items.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.className = 'todo-empty';
+                    empty.textContent = '할일이 없어요';
+                    list.appendChild(empty);
+                }
+
+                items.forEach(function(i) {
+                    var t = state.todos[i];
+                    var row = document.createElement('label');
+                    row.className = 'todo-item' + (t.done ? ' done' : '');
+
+                    var cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.className = 'checkbox';
+                    cb.checked = t.done;
+                    cb.onchange = function() { state.todos[i].done = cb.checked; commit(); window.renderTodos(); };
+
+                    var span = document.createElement('span');
+                    span.className = 'todo-text';
+                    span.textContent = t.text;
+
+                    var del = document.createElement('button');
+                    del.className = 'todo-del';
+                    del.textContent = '✕';
+                    del.onclick = function(ev) {
+                        ev.preventDefault();
+                        state.todos.splice(i, 1);
+                        commit();
+                        window.renderTodos();
+                    };
+
+                    row.appendChild(cb);
+                    row.appendChild(span);
+                    row.appendChild(del);
+                    list.appendChild(row);
+                });
+            });
+
+            var countEl = document.getElementById('todo-count');
+            var bar = document.getElementById('todo-progress-bar');
+            if (countEl) countEl.textContent = doneCount + '/' + state.todos.length + ' 완료';
+            if (bar) bar.style.width = (state.todos.length ? Math.round(doneCount / state.todos.length * 100) : 0) + '%';
+        };
+
+        window.addTodo = function() {
+            var input = document.getElementById('todo-input');
+            var sel = document.getElementById('todo-group-select');
+            if (!input) return;
+            var val = input.value.trim();
+            if (!val) return;
+            state.todos.push({ group: sel ? sel.value : 'before', text: val, done: false });
+            commit();
+            window.renderTodos();
+            input.value = '';
+        };
+
+        window.resetTodos = function() {
+            if (!confirm('할일을 기본 목록으로 되돌릴까요? 추가한 항목은 사라져요.')) return;
+            state.todos = JSON.parse(JSON.stringify(defaultTodos));
+            commit();
+            window.renderTodos();
+        };
+
+        // DOMContentLoaded를 지원하여 스크립트 강제 초기화 보장
+        var todoInited = false;
+        function initApp() {
+            if (!todoInited) {
+                todoInited = true;
+                state = loadLocal();
+                pullRemote();
+                setInterval(function() { if (!document.hidden) pullRemote(); }, 5000);
+                document.addEventListener('visibilitychange', function() { if (!document.hidden) pullRemote(); });
+                document.addEventListener('change', function(e) {
+                    var key = e.target && e.target.getAttribute && e.target.getAttribute('data-prep');
+                    if (key) { state.prep[key] = e.target.checked; commit(); }
+                });
+                var todoInput = document.getElementById('todo-input');
+                if (todoInput) todoInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); window.addTodo(); }
+                });
+            }
+            renderAll();
+            window.renderVectorMap('all');
+            window.switchTab('prep');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.onload = initApp;
+    </script>
+</body>
+</html>
