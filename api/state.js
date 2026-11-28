@@ -20,6 +20,20 @@ async function redis(url, token, command) {
   return j.result;
 }
 
+// 사람별로 더 나중에 쓴 한줄평을 남김
+function mergeReviews(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  for (const card of Object.keys(b || {})) {
+    out[card] = out[card] || {};
+    for (const p of Object.keys(b[card] || {})) {
+      const mine = out[card][p];
+      const theirs = b[card][p];
+      if (theirs && (!mine || (Number(theirs.at) || 0) > (Number(mine.at) || 0))) out[card][p] = theirs;
+    }
+  }
+  return out;
+}
+
 async function readState(url, token) {
   const raw = await redis(url, token, ['GET', KEY]);
   if (!raw) return null;
@@ -52,13 +66,19 @@ module.exports = async (req, res) => {
         res.status(413).json({ error: 'too large' });
         return;
       }
-      // 더 최근에 저장된 게 있으면 그걸 돌려줘서 화면이 그걸 따르게 함
+      // 더 최근에 저장된 게 있으면 그걸 기준으로 하되, 한줄평은 둘 다 살려서 합침
       const current = await readState(url, token);
       if (current && Number(current.updatedAt) > Number(incoming.updatedAt)) {
+        const merged = mergeReviews(current.reviews, incoming.reviews);
+        if (JSON.stringify(merged) !== JSON.stringify(current.reviews || {})) {
+          current.reviews = merged;
+          await redis(url, token, ['SET', KEY, JSON.stringify(current)]);
+        }
         res.status(200).json(current);
         return;
       }
-      await redis(url, token, ['SET', KEY, text]);
+      if (current) incoming.reviews = mergeReviews(current.reviews, incoming.reviews);
+      await redis(url, token, ['SET', KEY, JSON.stringify(incoming)]);
       res.status(200).json(incoming);
       return;
     }

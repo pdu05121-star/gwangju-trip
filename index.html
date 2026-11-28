@@ -118,6 +118,26 @@
         .todo-del { background: none; border: none; color: #CBD5E1; font-size: 14px; padding: 0 4px; cursor: pointer; }
         .todo-empty { font-size: 11px; color: #94A3B8; text-align: center; padding: 8px 0; }
         .todo-reset { margin-top: 10px; width: 100%; background: none; border: 1px dashed #CBD5E1; color: #94A3B8; font-size: 11px; padding: 8px 0; border-radius: 8px; cursor: pointer; }
+
+        /* Reviews */
+        .review-btn { font-size: 11px; font-weight: 700; color: #B45309; background: #FFFBEB; border: 1px solid #FDE68A; padding: 4px 8px; border-radius: 6px; cursor: pointer; margin-top: 8px; width: 100%; }
+        .review-panel { display: none; margin-top: 8px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 10px; }
+        .review-panel.open { display: block; }
+        .review-row { margin-bottom: 8px; }
+        .review-row:last-child { margin-bottom: 0; }
+        .review-who { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .review-name { font-size: 12px; font-weight: 800; color: #78350F; }
+        .stars { display: flex; gap: 2px; }
+        .star { font-size: 22px; line-height: 1; color: #E5E7EB; background: none; border: none; padding: 0 1px; cursor: pointer; }
+        .star.on { color: #F59E0B; }
+        .review-input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #FDE68A; font-size: 12px; outline: none; background: #fff; }
+        .rank-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #F1F5F9; }
+        .rank-item:last-child { border-bottom: none; }
+        .rank-num { font-size: 16px; width: 24px; text-align: center; }
+        .rank-body { flex: 1; font-size: 12px; color: #334155; }
+        .rank-title { display: flex; justify-content: space-between; font-weight: 800; color: #0F172A; margin-bottom: 2px; }
+        .rank-score { color: #D97706; }
+        .rank-quote { font-size: 11px; color: #64748B; }
     </style>
 </head>
 <body>
@@ -517,6 +537,13 @@
 
         <!-- TAB 4: BUDGET -->
         <section id="tab-budget" class="section-hidden">
+            <div class="budget-box" style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 4px;">
+                    <span style="font-size: 13px; font-weight: 800; color: #0F172A;">🏆 우리의 광주 맛집 랭킹</span>
+                    <span style="font-size: 11px; color: #94A3B8;">둘의 평균 별점</span>
+                </div>
+                <div id="ranking-list"></div>
+            </div>
             <div class="budget-box">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 12px;">
                     <span style="font-size: 13px; font-weight: 800; color: #0F172A;">🧮 예산 vs 실제 지출 비교</span>
@@ -581,13 +608,13 @@
         var state = null;
 
         function freshState() {
-            return { updatedAt: 0, prep: {}, custom: [], cards: {}, budget: {}, todos: JSON.parse(JSON.stringify(defaultTodos)) };
+            return { updatedAt: 0, prep: {}, custom: [], cards: {}, budget: {}, reviews: {}, todos: JSON.parse(JSON.stringify(defaultTodos)) };
         }
 
         function normalize(s) {
             var base = freshState();
             if (!s || typeof s !== 'object') return base;
-            ['prep', 'cards', 'budget'].forEach(function(k) { if (s[k] && typeof s[k] === 'object') base[k] = s[k]; });
+            ['prep', 'cards', 'budget', 'reviews'].forEach(function(k) { if (s[k] && typeof s[k] === 'object') base[k] = s[k]; });
             if (Array.isArray(s.custom)) base.custom = s.custom;
             if (Array.isArray(s.todos)) base.todos = s.todos;
             base.updatedAt = Number(s.updatedAt) || 0;
@@ -621,6 +648,167 @@
             renderCards();
             window.renderTodos();
             window.renderBudgetTable();
+            renderReviews();
+        }
+
+        // ===== 맛집 별점 & 한줄평 =====
+        var PEOPLE = [{ key: 'jeong', label: '정은' }, { key: 'juyoung', label: '주영' }];
+        var REVIEW_CARDS = ['card-1-2', 'card-2-1', 'card-2-2', 'card-2-4', 'card-2-5', 'card-2-6', 'card-2-7'];
+
+        // 둘이 동시에 써도 각자 쓴 게 사라지지 않도록 사람별로 최신 것을 남김
+        function mergeReviews(a, b) {
+            var out = JSON.parse(JSON.stringify(a || {}));
+            b = b || {};
+            Object.keys(b).forEach(function(card) {
+                out[card] = out[card] || {};
+                Object.keys(b[card] || {}).forEach(function(p) {
+                    var mine = out[card][p], theirs = b[card][p];
+                    if (theirs && (!mine || (Number(theirs.at) || 0) > (Number(mine.at) || 0))) out[card][p] = theirs;
+                });
+            });
+            return out;
+        }
+
+        function getReview(cardId, person) {
+            return (state.reviews[cardId] && state.reviews[cardId][person]) || { stars: 0, text: '' };
+        }
+
+        function setReview(cardId, person, field, value) {
+            state.reviews[cardId] = state.reviews[cardId] || {};
+            var cur = getReview(cardId, person);
+            var next = { stars: cur.stars || 0, text: cur.text || '', at: Date.now() };
+            next[field] = value;
+            state.reviews[cardId][person] = next;
+            commit();
+            renderReviews();
+        }
+
+        function avgStars(cardId) {
+            var sum = 0, n = 0;
+            PEOPLE.forEach(function(p) { var s = getReview(cardId, p.key).stars; if (s) { sum += s; n++; } });
+            return n ? sum / n : 0;
+        }
+
+        function cardTitle(cardId) {
+            var el = document.getElementById('title-' + cardId.replace('card-', ''));
+            return el ? el.textContent : cardId;
+        }
+
+        function buildReviewUI() {
+            REVIEW_CARDS.forEach(function(cardId) {
+                var card = document.getElementById(cardId);
+                var content = card && card.querySelector('.card-content');
+                if (!content || content.querySelector('.review-btn')) return;
+
+                var btn = document.createElement('button');
+                btn.className = 'review-btn';
+                btn.id = 'review-btn-' + cardId;
+                var panel = document.createElement('div');
+                panel.className = 'review-panel';
+                panel.id = 'review-panel-' + cardId;
+                btn.onclick = function() { panel.classList.toggle('open'); };
+
+                PEOPLE.forEach(function(p) {
+                    var row = document.createElement('div');
+                    row.className = 'review-row';
+                    var who = document.createElement('div');
+                    who.className = 'review-who';
+                    var name = document.createElement('span');
+                    name.className = 'review-name';
+                    name.textContent = p.label;
+                    var stars = document.createElement('div');
+                    stars.className = 'stars';
+                    for (var n = 1; n <= 5; n++) {
+                        (function(n) {
+                            var st = document.createElement('button');
+                            st.className = 'star';
+                            st.textContent = '★';
+                            st.setAttribute('data-n', n);
+                            st.onclick = function() {
+                                var cur = getReview(cardId, p.key).stars;
+                                setReview(cardId, p.key, 'stars', cur === n ? 0 : n);
+                            };
+                            stars.appendChild(st);
+                        })(n);
+                    }
+                    stars.id = 'stars-' + cardId + '-' + p.key;
+                    who.appendChild(name);
+                    who.appendChild(stars);
+
+                    var input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'review-input';
+                    input.maxLength = 60;
+                    input.placeholder = p.label + '의 한줄평...';
+                    input.id = 'text-' + cardId + '-' + p.key;
+                    input.addEventListener('change', function() { setReview(cardId, p.key, 'text', input.value.trim()); });
+                    input.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
+
+                    row.appendChild(who);
+                    row.appendChild(input);
+                    panel.appendChild(row);
+                });
+
+                content.appendChild(btn);
+                content.appendChild(panel);
+            });
+        }
+
+        function renderReviews() {
+            REVIEW_CARDS.forEach(function(cardId) {
+                var avg = avgStars(cardId);
+                var btn = document.getElementById('review-btn-' + cardId);
+                if (btn) btn.textContent = avg ? '⭐ ' + avg.toFixed(1) + ' · 우리 평가 보기' : '⭐ 별점 & 한줄평 남기기';
+                PEOPLE.forEach(function(p) {
+                    var rv = getReview(cardId, p.key);
+                    var stars = document.getElementById('stars-' + cardId + '-' + p.key);
+                    if (stars) {
+                        var btns = stars.querySelectorAll('.star');
+                        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', i < rv.stars);
+                    }
+                    var input = document.getElementById('text-' + cardId + '-' + p.key);
+                    if (input && document.activeElement !== input) input.value = rv.text || '';
+                });
+            });
+
+            var list = document.getElementById('ranking-list');
+            if (!list) return;
+            list.innerHTML = '';
+            var rated = REVIEW_CARDS.filter(function(id) { return avgStars(id) > 0; })
+                .sort(function(a, b) { return avgStars(b) - avgStars(a); });
+            if (!rated.length) {
+                var empty = document.createElement('div');
+                empty.className = 'todo-empty';
+                empty.textContent = '아직 평가한 곳이 없어요. 1·2일차 카드에서 별점을 남겨보세요!';
+                list.appendChild(empty);
+                return;
+            }
+            var medals = ['🥇', '🥈', '🥉'];
+            rated.forEach(function(id, i) {
+                var item = document.createElement('div');
+                item.className = 'rank-item';
+                var num = document.createElement('div');
+                num.className = 'rank-num';
+                num.textContent = medals[i] || (i + 1);
+                var body = document.createElement('div');
+                body.className = 'rank-body';
+                var title = document.createElement('div');
+                title.className = 'rank-title';
+                var tName = document.createElement('span'); tName.textContent = cardTitle(id);
+                var tScore = document.createElement('span'); tScore.className = 'rank-score'; tScore.textContent = '★ ' + avgStars(id).toFixed(1);
+                title.appendChild(tName); title.appendChild(tScore);
+                body.appendChild(title);
+                PEOPLE.forEach(function(p) {
+                    var rv = getReview(id, p.key);
+                    if (!rv.stars && !rv.text) return;
+                    var q = document.createElement('div');
+                    q.className = 'rank-quote';
+                    q.textContent = p.label + (rv.stars ? ' ★' + rv.stars : '') + (rv.text ? ' · "' + rv.text + '"' : '');
+                    body.appendChild(q);
+                });
+                item.appendChild(num); item.appendChild(body);
+                list.appendChild(item);
+            });
         }
 
         // ----- 연동 -----
@@ -638,9 +826,21 @@
         function adoptRemote(remote) {
             if (!remote || !remote.updatedAt) return;
             if (remote.updatedAt > state.updatedAt && !pendingPush) {
+                var merged = mergeReviews(remote.reviews, state.reviews);
+                var remoteHadAll = JSON.stringify(merged) === JSON.stringify(remote.reviews || {});
                 state = normalize(remote);
+                state.reviews = merged;
                 saveLocal();
                 renderAll();
+                if (!remoteHadAll) commit(); // 내가 쓴 한줄평이 아직 서버에 없으면 다시 보냄
+            } else {
+                // 시간이 같거나 내 게 더 최신이어도 상대방 한줄평은 합쳐서 보여줌
+                var merged2 = mergeReviews(state.reviews, remote.reviews);
+                if (JSON.stringify(merged2) !== JSON.stringify(state.reviews)) {
+                    state.reviews = merged2;
+                    saveLocal();
+                    renderReviews();
+                }
             }
         }
 
@@ -1032,6 +1232,7 @@
             if (!todoInited) {
                 todoInited = true;
                 state = loadLocal();
+                buildReviewUI();
                 pullRemote();
                 setInterval(function() { if (!document.hidden) pullRemote(); }, 5000);
                 document.addEventListener('visibilitychange', function() { if (!document.hidden) pullRemote(); });
