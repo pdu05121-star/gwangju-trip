@@ -140,6 +140,25 @@
         .rank-title { display: flex; justify-content: space-between; font-weight: 800; color: #0F172A; margin-bottom: 2px; }
         .rank-score { color: #D97706; }
         .rank-quote { font-size: 11px; color: #64748B; }
+
+        /* Live now bar */
+        .now-bar { background: #ffffff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px; }
+        .now-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .now-label { font-size: 11px; font-weight: 800; color: #059669; letter-spacing: 0.3px; }
+        .now-gear { background: none; border: none; font-size: 11px; color: #94A3B8; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+        .now-main { font-size: 16px; font-weight: 800; color: #0F172A; }
+        .now-sub { font-size: 12px; color: #64748B; margin-top: 2px; }
+        .now-next { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #334155; }
+        .now-go { background: #0F172A; color: #fff; border: none; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; margin-left: 8px; }
+        .now-train { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; background: #0F172A; color: #F8FAFC; border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; }
+        .now-train.urgent { background: #E11D48; }
+        .now-train b { font-size: 15px; }
+        .now-date { display: none; margin-top: 10px; gap: 8px; align-items: center; font-size: 12px; color: #334155; }
+        .now-date.open { display: flex; }
+        .now-date input { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 13px; background: #fff; }
+        .card.now-card { border: 2px solid #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12); }
+        .card.now-card::after { content: '지금 여기'; position: absolute; top: -10px; left: 16px; background: #10B981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .card.next-card::after { content: '다음 일정'; position: absolute; top: -10px; left: 16px; background: #64748B; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
     </style>
 </head>
 <body>
@@ -190,6 +209,22 @@
     </header>
 
     <main>
+        <!-- Live now bar -->
+        <div class="now-bar">
+            <div class="now-top">
+                <span id="now-label" class="now-label">TRIP STATUS</span>
+                <button class="now-gear" onclick="toggleDateEdit()">📅 날짜 설정</button>
+            </div>
+            <div id="now-main" class="now-main">여행 날짜를 정해주세요</div>
+            <div id="now-sub" class="now-sub"></div>
+            <div id="now-next"></div>
+            <div id="now-train"></div>
+            <div id="now-date" class="now-date">
+                <span>1일차 날짜</span>
+                <input id="trip-date-input" type="date">
+            </div>
+        </div>
+
         <!-- Smart Vector Map (100% Embedded No external tile) -->
         <div class="map-card">
             <div class="map-head">
@@ -610,7 +645,7 @@
         var state = null;
 
         function freshState() {
-            return { updatedAt: 0, prep: {}, custom: [], cards: {}, budget: {}, reviews: {}, todos: JSON.parse(JSON.stringify(defaultTodos)) };
+            return { updatedAt: 0, prep: {}, custom: [], cards: {}, budget: {}, reviews: {}, tripDate: '', todos: JSON.parse(JSON.stringify(defaultTodos)) };
         }
 
         function normalize(s) {
@@ -619,6 +654,7 @@
             ['prep', 'cards', 'budget', 'reviews'].forEach(function(k) { if (s[k] && typeof s[k] === 'object') base[k] = s[k]; });
             if (Array.isArray(s.custom)) base.custom = s.custom;
             if (Array.isArray(s.todos)) base.todos = s.todos;
+            if (typeof s.tripDate === 'string') base.tripDate = s.tripDate;
             base.updatedAt = Number(s.updatedAt) || 0;
             return base;
         }
@@ -651,6 +687,165 @@
             window.renderTodos();
             window.renderBudgetTable();
             renderReviews();
+            renderNow();
+        }
+
+        // ===== 지금 일정 & KTX 카운트다운 =====
+        // d: 0 = 1일차, 1 = 2일차
+        var TIMELINE = [
+            { id: null, tab: 'day1', label: 'KTX 타고 광주 가는 중 🚆', d: 0, s: '17:44', e: '19:36', train: true },
+            { id: 'card-1-1', tab: 'day1', label: '광주송정역 → 25시 참숯구이 이동', d: 0, s: '19:36', e: '20:20' },
+            { id: 'card-1-2', tab: 'day1', d: 0, s: '20:20', e: '22:00' },
+            { id: 'card-1-3', tab: 'day1', label: '온유호텔에서 휴식 💤', d: 0, s: '22:20', d2: 1, e: '10:00' },
+            { id: 'card-2-1', tab: 'day2', d: 1, s: '10:30', e: '11:30' },
+            { id: 'card-2-2', tab: 'day2', d: 1, s: '11:40', e: '12:10' },
+            { id: 'card-2-3', tab: 'day2', d: 1, s: '12:20', e: '13:40' },
+            { id: 'card-2-4', tab: 'day2', d: 1, s: '14:00', e: '15:00' },
+            { id: 'card-2-5', tab: 'day2', d: 1, s: '15:10', e: '15:40' },
+            { id: 'card-2-6', tab: 'day2', d: 1, s: '16:00', e: '17:20' },
+            { id: 'card-2-7', tab: 'day2', d: 1, s: '18:00', e: '19:30' },
+            { id: null, tab: 'day2', label: '광주송정역 20:50 KTX 탑승 🚆', d: 1, s: '20:50', e: '22:54', train: true }
+        ];
+        var DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+        function nowTime() { return window.__fakeNow ? new Date(window.__fakeNow) : new Date(); }
+
+        function at(dayOffset, hm) {
+            var p = state.tripDate.split('-'), t = hm.split(':');
+            return new Date(+p[0], +p[1] - 1, +p[2] + dayOffset, +t[0], +t[1]);
+        }
+
+        function fmtLeft(ms) {
+            var m = Math.max(0, Math.round(ms / 60000));
+            if (m < 60) return m + '분';
+            var h = Math.floor(m / 60), mm = m % 60;
+            return h + '시간' + (mm ? ' ' + mm + '분' : '');
+        }
+
+        function itemLabel(it) { return it.label || cardTitle(it.id); }
+
+        function goToItem(it) {
+            window.switchTab(it.tab);
+            if (it.id) setTimeout(function() {
+                var el = document.getElementById(it.id);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        window.toggleDateEdit = function() {
+            var box = document.getElementById('now-date');
+            var input = document.getElementById('trip-date-input');
+            if (input) input.value = state.tripDate || '';
+            if (box) box.classList.toggle('open');
+        };
+
+        function findNow() {
+            if (!state.tripDate) return null;
+            var now = nowTime(), cur = null, next = null;
+            for (var i = 0; i < TIMELINE.length; i++) {
+                var it = TIMELINE[i];
+                var st = at(it.d, it.s), en = at(it.d2 !== undefined ? it.d2 : it.d, it.e);
+                if (now >= st && now < en) { cur = it; next = TIMELINE[i + 1] || null; break; }
+                if (now < st) { next = it; break; }
+            }
+            return { now: now, cur: cur, next: next };
+        }
+
+        function renderNow() {
+            var label = document.getElementById('now-label');
+            var main = document.getElementById('now-main');
+            var sub = document.getElementById('now-sub');
+            var nextBox = document.getElementById('now-next');
+            var trainBox = document.getElementById('now-train');
+            if (!main) return;
+            nextBox.innerHTML = ''; trainBox.innerHTML = ''; sub.textContent = '';
+
+            var cards = document.querySelectorAll('.card.now-card, .card.next-card');
+            for (var c = 0; c < cards.length; c++) cards[c].classList.remove('now-card', 'next-card');
+
+            if (!state.tripDate) {
+                label.textContent = 'TRIP STATUS';
+                main.textContent = '여행 날짜를 정해주세요 📅';
+                sub.textContent = '오른쪽 위 "날짜 설정"을 누르면 D-day와 실시간 일정이 나와요';
+                return;
+            }
+
+            var d1 = at(0, '00:00'), d2 = at(1, '00:00');
+            var range = (d1.getMonth() + 1) + '/' + d1.getDate() + '(' + DAY_NAMES[d1.getDay()] + ') ~ ' +
+                (d2.getMonth() + 1) + '/' + d2.getDate() + '(' + DAY_NAMES[d2.getDay()] + ')';
+            sub.textContent = range;
+
+            var f = findNow(), now = f.now;
+            var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var dDay = Math.round((d1 - today) / 86400000);
+            var last = TIMELINE[TIMELINE.length - 1];
+
+            if (dDay > 0) {
+                label.textContent = 'D-' + dDay;
+                main.textContent = '광주 미식 여행까지 ' + dDay + '일 남았어요 🍖';
+                return;
+            }
+            if (now >= at(last.d, last.e) || dDay < -1) {
+                label.textContent = 'TRIP COMPLETE';
+                main.textContent = '광주 여행 끝! 수고했어요 🎉';
+                var btn = document.createElement('button');
+                btn.className = 'now-go'; btn.textContent = '🏆 맛집 랭킹 보기';
+                btn.onclick = function() { window.switchTab('budget'); };
+                var row = document.createElement('div'); row.className = 'now-next';
+                var t = document.createElement('span'); t.textContent = '둘이 남긴 별점을 확인해 보세요';
+                row.appendChild(t); row.appendChild(btn); nextBox.appendChild(row);
+                return;
+            }
+
+            label.textContent = (dDay === 0 ? '1일차' : '2일차') + ' · LIVE';
+
+            if (f.cur) {
+                var curEnd = at(f.cur.d2 !== undefined ? f.cur.d2 : f.cur.d, f.cur.e);
+                main.textContent = '지금 · ' + itemLabel(f.cur);
+                sub.textContent = '~' + f.cur.e + ' (' + fmtLeft(curEnd - now) + ' 남음)';
+                var curCard = f.cur.id && document.getElementById(f.cur.id);
+                if (curCard) curCard.classList.add('now-card');
+            } else if (now < at(0, '17:44')) {
+                main.textContent = '오늘 광주 가는 날! 🚆';
+                sub.textContent = range;
+            } else if (f.next && f.next.train) {
+                main.textContent = '광주송정역으로 이동할 시간 🚆';
+            } else {
+                main.textContent = '이동 중 🚕';
+            }
+
+            if (f.next && !f.next.train) {
+                var nRow = document.createElement('div'); nRow.className = 'now-next';
+                var nt = document.createElement('span');
+                nt.textContent = '다음 · ' + itemLabel(f.next) + ' ' + f.next.s + ' (' + fmtLeft(at(f.next.d, f.next.s) - now) + ' 후)';
+                var go = document.createElement('button'); go.className = 'now-go'; go.textContent = '보기 ➔';
+                var nextItem = f.next;
+                go.onclick = function() { goToItem(nextItem); };
+                nRow.appendChild(nt); nRow.appendChild(go); nextBox.appendChild(nRow);
+                var nextCard = f.next.id && document.getElementById(f.next.id);
+                if (nextCard) nextCard.classList.add('next-card');
+            }
+
+            var train = null;
+            if (now < at(0, '17:44')) train = { name: '용산 17:44 출발 KTX', when: at(0, '17:44') };
+            else if (now >= at(1, '00:00') && now < at(1, '20:50')) train = { name: '광주송정 20:50 귀경 KTX', when: at(1, '20:50') };
+            if (train) {
+                var left = train.when - now;
+                var tr = document.createElement('div');
+                tr.className = 'now-train' + (left < 60 * 60000 ? ' urgent' : '');
+                var tn = document.createElement('span'); tn.textContent = '🚆 ' + train.name;
+                var tl = document.createElement('b'); tl.textContent = fmtLeft(left) + ' 남음';
+                tr.appendChild(tn); tr.appendChild(tl); trainBox.appendChild(tr);
+            }
+        }
+
+        function autoTab() {
+            var f = findNow();
+            if (!f) return null;
+            var today = new Date(f.now.getFullYear(), f.now.getMonth(), f.now.getDate());
+            if (today < at(0, '00:00') || f.now >= at(1, '22:54')) return null;
+            var it = f.cur || f.next;
+            return it ? it.tab : null;
         }
 
         // ===== 맛집 별점 & 한줄평 =====
@@ -1249,8 +1444,21 @@
             }
             renderAll();
             window.renderVectorMap('all');
-            window.switchTab('prep');
+            if (!appStarted) {
+                appStarted = true;
+                window.switchTab(autoTab() || 'prep');
+                var dateInput = document.getElementById('trip-date-input');
+                if (dateInput) dateInput.addEventListener('change', function() {
+                    state.tripDate = dateInput.value;
+                    commit();
+                    renderNow();
+                    var box = document.getElementById('now-date');
+                    if (box && dateInput.value) box.classList.remove('open');
+                });
+                setInterval(renderNow, 30000);
+            }
         }
+        var appStarted = false;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initApp);
