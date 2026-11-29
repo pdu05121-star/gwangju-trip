@@ -91,7 +91,7 @@
 
         /* Modal */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .modal-card { background: #ffffff; border-radius: 16px; width: 100%; max-width: 360px; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-card { background: #ffffff; border-radius: 16px; width: 100%; max-width: 360px; max-height: 85vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
         .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 12px; }
         .modal-title { font-size: 15px; font-weight: 800; color: #0F172A; }
         .modal-close { background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; }
@@ -194,7 +194,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
                     KTX 및 숙소 가이드
                 </span>
-                <span style="font-size: 11px; color: #94A3B8;">예산 약 42.8만원</span>
+                <span id="pass-budget" style="font-size: 11px; color: #94A3B8;">예산 약 46.7만원</span>
             </div>
             <div class="pass-grid">
                 <div class="pass-box">
@@ -372,7 +372,7 @@
                             <button onclick="openModal('spot-1')" class="detail-btn">상세 가이드 ➔</button>
                         </div>
                         <div class="card-address">광주 북구 연양로105번길 7</div>
-                        <div class="card-desc"><b>추천:</b> 오돌뼈(15,000원), 된장삼겹(15,000원), 잔치국수(5,000원)</div>
+                        <div class="card-desc"><b>추천:</b> 오돌뼈(16,000원), 숙성된장삼겹살(17,000원), 잔치국수</div>
                         <div class="map-links">
                             <a href="https://map.naver.com/v5/search/25시참숯구이" target="_blank" class="map-link link-naver">네이버지도</a>
                             <a href="https://map.kakao.com/link/search/25시참숯구이" target="_blank" class="map-link link-kakao">카카오맵</a>
@@ -441,7 +441,7 @@
                             <button onclick="openModal('spot-3')" class="detail-btn">상세 가이드 ➔</button>
                         </div>
                         <div class="card-address">광주 동구 동계천로 170</div>
-                        <div class="card-desc">💡 <b>버스 내리면 행복담 줄 먼저 확인!</b> 한산하면 같이 창억떡 → 11시까지 복귀 / 줄이 길면 바로 줄서고 떡은 밥 먹고 (품절이면 택배)<br><b>시그니처:</b> 호박인절미 (파우치 3,500원~)</div>
+                        <div class="card-desc">💡 <b>버스 내리면 행복담 줄 먼저 확인!</b> 한산하면 같이 창억떡 → 11시까지 복귀 / 줄이 길면 바로 줄서고 떡은 밥 먹고 (품절이면 택배)<br><b>추천:</b> 호박인절미 소분 230g(3,900원) · 설기류 · 많이 살 건 택배</div>
                         <div class="map-links">
                             <a href="https://map.naver.com/v5/search/창억떡 동명점" target="_blank" class="map-link link-naver">네이버지도</a>
                             <a href="https://map.kakao.com/link/search/창억떡 동명점" target="_blank" class="map-link link-kakao">카카오맵</a>
@@ -541,7 +541,7 @@
                             <button onclick="openModal('spot-5')" class="detail-btn">상세 가이드 ➔</button>
                         </div>
                         <div class="card-address">광주 동구 서석로 36</div>
-                        <div class="card-desc"><b>시그니처:</b> 마왕파이(1,400원), 바게트토스트</div>
+                        <div class="card-desc"><b>추천:</b> 바게트토스트 · 마왕파이 · 겨울 한정 딸기 크루아상</div>
                         <div class="map-links">
                             <a href="https://map.naver.com/v5/search/베비에르 문화전당점" target="_blank" class="map-link link-naver">네이버지도</a>
                             <a href="https://map.kakao.com/link/search/베비에르 문화전당점" target="_blank" class="map-link link-kakao">카카오맵</a>
@@ -633,7 +633,7 @@
                         <div id="total-actual-display" style="font-size: 12px; font-weight: 800; color: #059669;">0원</div>
                     </div>
                     <div>
-                        <div style="font-size: 10px; color: #94A3B8;">차액 (절감/초과)</div>
+                        <div style="font-size: 10px; color: #94A3B8;">차액 (입력한 항목)</div>
                         <div id="total-diff-display" style="font-size: 12px; font-weight: 800; color: #64748B;">0원</div>
                     </div>
                 </div>
@@ -693,6 +693,20 @@
             if (typeof s.tripDate === 'string' && s.tripDate) base.tripDate = s.tripDate;
             base.updatedAt = Number(s.updatedAt) || 0;
             return base;
+        }
+
+        // 예전 버전 할일 문구를 새 일정에 맞게 한 번만 바꿔줌 (직접 추가한 항목은 그대로)
+        var TODO_FIXES = {
+            'KTX 왕복 예매 (용산 17:44 / 광주송정 20:50)': 'KTX 왕복 예매 (용산 17:44 / 광주송정 22:24)',
+            '송정역 도착 후 택시 잡기': '송정역 → 25시 이동 방법 정하기 (카카오맵 확인)',
+            '20:50 기차 시간 맞춰 송정역 이동': '22:24 기차 시간 맞춰 송정역 이동'
+        };
+        function migrateTodos(st) {
+            var changed = false;
+            (st.todos || []).forEach(function(t) {
+                if (t && TODO_FIXES[t.text]) { t.text = TODO_FIXES[t.text]; changed = true; }
+            });
+            return changed;
         }
 
         function loadLocal() {
@@ -1244,11 +1258,13 @@
                 var remoteHadAll = JSON.stringify(merged) === JSON.stringify(remote.reviews || {});
                 state = normalize(remote);
                 state.reviews = merged;
+                if (migrateTodos(state)) remoteHadAll = false;
                 saveLocal();
                 renderAll();
                 if (!remoteHadAll) commit(); // 내가 쓴 한줄평이 아직 서버에 없으면 다시 보냄
             } else {
                 // 시간이 같거나 내 게 더 최신이어도 상대방 한줄평은 합쳐서 보여줌
+                if (!pendingPush && migrateTodos(state)) { commit(); }
                 var merged2 = mergeReviews(state.reviews, remote.reviews);
                 if (JSON.stringify(merged2) !== JSON.stringify(state.reviews)) {
                     state.reviews = merged2;
@@ -1335,15 +1351,15 @@
         var modalData = {
             'spot-1': { 
                 title: '25시 참숯구이 🥩', 
-                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 북구 연양로105번길 7</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🔥 필수 주문 조합</p><p>• 오돌뼈 (15,000원) - 2인 기본</p><p>• 된장삼겹 (15,000원) - 1인 추가 추천</p><p>• 잔치국수 (5,000원) - 대야급 양, 필수 마무리!</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 커플 맞춤 꿀팁</p><p>• 오후 4시부터 <b>테이블링 앱 원격줄서기</b> 오픈! 기차 안에서 먼저 체크 필수.</p></div></div>' 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 북구 연양로105번길 7</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🔥 필수 주문 조합</p><p>• 오돌뼈 (16,000원) - 2인 기본</p><p>• 숙성된장삼겹살 (17,000원) - 1인 추가 추천</p><p>• 잔치국수 - 대야급 양, 필수 마무리!</p><p style="font-size: 11px; opacity: .8;">가격은 웹 검색 기준이라 조금 다를 수 있어요</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 커플 맞춤 꿀팁</p><p>• 오후 4시부터 <b>테이블링 앱 원격줄서기</b> 오픈! 기차 안에서 먼저 체크 필수.</p></div></div>' 
             },
             'spot-2': { 
                 title: '산수쌈밥 동명점 🥬', 
-                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 동계로 11</p><div style="background: #ECFDF5; padding: 10px; border-radius: 8px; color: #065F46;"><p style="font-weight: 800; margin-bottom: 2px;">🍱 대표 메뉴</p><p>• 우렁쌈밥 정식 (1인 11,000원)</p><p>구성: 수육 + 우렁무침 + 강된장 + 싱싱한 모둠 쌈채소</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 방문 꿀팁</p><p>• 오전 10시 30분 오픈 직후 방문하면 정갈하게 속 편한 한상을 웨이팅 없이 즐길 수 있습니다.</p></div></div>' 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 동계로 11</p><div style="background: #ECFDF5; padding: 10px; border-radius: 8px; color: #065F46;"><p style="font-weight: 800; margin-bottom: 2px;">🍱 대표 메뉴</p><p>• 우렁쌈밥 정식 (1인 약 1만원, 2인 이상)</p><p>구성: 수육 + 우렁무침 + 강된장 + 싱싱한 모둠 쌈채소</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 방문 꿀팁</p><p>• 브레이크타임이 없어서 늦은 점심(16시)도 OK</p><p>• 평일에도 웨이팅이 있지만 메뉴가 하나라 앉으면 바로 나와서 회전이 빨라요</p></div></div>' 
             },
             'spot-3': { 
-                title: '창억떡 동명점 🍡', 
-                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 동계천로 170</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 2px;">🎁 시그니처 추천</p><p>• 호박인절미 (파우치 3,500원~ / 선물용 10,000원~)</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A;">💡 보관 꿀팁</p><p>• 폭신한 카스텔라 고물에 쫄깃한 단호박 찹쌀이 진수! 상온 보관 시에도 쫄깃함이 지속됩니다.</p></div></div>' 
+                title: '창억떡 동명점 🍡 포장 가이드', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 동계천로 170</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 4px;">🍡 꼭 살 것: 호박인절미</p><p style="margin-bottom: 3px;">쫀득한 호박찰떡에 카스텔라 가루를 묻힌 대표 메뉴</p><p style="margin-bottom: 3px;">• 소분 230g — 3,900원 (둘이 맛보기용)</p><p style="margin-bottom: 3px;">• 1kg 일반포장 — 15,000원 (가성비)</p><p style="margin-bottom: 3px;">• 1kg 개별포장 — 18,000원 (선물·나눠주기 깔끔)</p><p style="margin-bottom: 3px;">• 1kg 5개 포장 — 16,000원</p></div><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 4px;">➕ 같이 담아볼 것</p><p style="margin-bottom: 3px;">• 설기류 — 찰떡보다 설기가 맛도리라는 현지 후기도 있어요</p><p style="margin-bottom: 3px;">• 초코설기 — 떡에서 초코 맛이 나는 게 신기하고 맛있다는 평</p><p style="margin-bottom: 3px;">• 딸기설기 — 딸기 맛은 약하고 백설기 느낌</p><p style="margin-bottom: 3px;">• 병아리떡 — 광주 사람들 추억의 떡</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A; margin-bottom: 4px;">💡 포장·보관 꿀팁</p><p style="margin-bottom: 3px;">• 점심 무렵 호박인절미가 품절되기도 해서 <b>아침 방문</b></p><p style="margin-bottom: 3px;">• 추우면 떡이 굳어요 → 가방 안쪽·보냉백에 넣기</p><p style="margin-bottom: 3px;">• 굳으면 전자레인지 10~20초면 다시 말랑</p><p style="margin-bottom: 3px;">• 바로 못 먹을 건 집 가서 바로 냉동</p><p style="margin-bottom: 3px;">• 많이 살 건 공식 홈페이지 <b>냉동택배</b>(500g 10,900원)로 짐 줄이기</p></div></div>' 
             },
             'spot-acc': { 
                 title: '국립아시아문화전당 (ACC) 🏛️', 
@@ -1354,8 +1370,8 @@
                 content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 서석로85번길 2</p><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 2px;">🍽️ 인기 메뉴</p><p>• 크림순대국밥 (10,000원) - 들깨+크림의 진한 칼칼함</p><p>• 삼겹비빔밥 (9,500원)</p></div></div>' 
             },
             'spot-5': { 
-                title: '베비에르 문화전당점 🥐', 
-                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 서석로 36</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 2px;">🥖 시그니처</p><p>• 마왕파이 (1,400원 / 선물세트 12,200원)</p></div></div>' 
+                title: '베비에르 문화전당점 🥐 빵 가이드', 
+                content: '<div style="display: flex; flex-direction: column; gap: 8px;"><p style="font-weight: 700;">📍 광주 동구 서석로 36</p><div style="background: #FEF3C7; padding: 10px; border-radius: 8px; color: #92400E;"><p style="font-weight: 800; margin-bottom: 4px;">🥖 대표 메뉴</p><p style="margin-bottom: 3px;">• <b>바게트토스트</b> — 겉은 바삭, 속은 쫀쫀. "10개 집어가세요"라는 후기까지</p><p style="margin-bottom: 3px;">• <b>마왕파이</b> — 달달한 팥이 왕창. 여러 맛 중 오리지널 추천이 많아요</p></div><div style="background: #FFE4E6; padding: 10px; border-radius: 8px; color: #9F1239;"><p style="font-weight: 800; margin-bottom: 4px;">❄️ 겨울에 왔다면</p><p style="margin-bottom: 3px;">• <b>딸기 품은 크루아상</b> — 겨울 방문이면 꼭 먹어보라는 후기</p><p style="margin-bottom: 3px;">• 과일·크림 들어간 빵이 촉촉하고 달달하다는 평</p></div><div style="background: #ECFDF5; padding: 10px; border-radius: 8px; color: #065F46;"><p style="font-weight: 800; margin-bottom: 4px;">➕ 같이 담아볼 것</p><p style="margin-bottom: 3px;">• 마늘빵 — 가성비 최고 (입천장 주의 😂)</p><p style="margin-bottom: 3px;">• 롱소세지빵 — 살짝 데워 먹으면 더 맛있음</p><p style="margin-bottom: 3px;">• 사과파이 — 막 나왔을 때 사면 최고</p><p style="margin-bottom: 3px;">• 필리핀빵 — 쫀득쫀득</p><p style="margin-bottom: 3px;">• 소금빵</p></div><div style="background: #F8FAFC; padding: 10px; border-radius: 8px;"><p style="font-weight: 800; color: #0F172A; margin-bottom: 4px;">💡 꿀팁</p><p style="margin-bottom: 3px;">• 가격대가 낮아서 과소비 주의 ㅎㅎ</p><p style="margin-bottom: 3px;">• 2층에 먹고 갈 자리 있음 · 지하철 타기 전 잠깐 쉬기 좋아요</p><p style="margin-bottom: 3px;">• 기차에서 먹을 간식 겸 서울 가서 먹을 빵까지 여기서</p></div></div>' 
             },
             'spot-6': { 
                 title: '어론커피 ☕', 
@@ -1397,42 +1413,57 @@
 
         var defaultBudgets = [
             { id: 'b1', name: '🚆 KTX 왕복 기차표 (2인)', expected: 160000, actual: 0 },
-            { id: 'b2', name: '🚕 시내 교통비', expected: 35000, actual: 0 },
+            { id: 'b2', name: '🚕 1일차 이동 (택시 기준 · 미정)', expected: 25000, actual: 0 },
+            { id: 'b10', name: '🚇 2일차 버스·지하철 (2인)', expected: 6000, actual: 0 },
             { id: 'b3', name: '🏨 온유호텔 (1박)', expected: 47000, actual: 0 },
-            { id: 'b4', name: '🥩 25시 참숯구이', expected: 58000, actual: 0 },
-            { id: 'b5', name: '🥬 산수쌈밥', expected: 22000, actual: 0 },
+            { id: 'b4', name: '🥩 25시 참숯구이', expected: 65000, actual: 0 },
+            { id: 'b9', name: '☕ 어론커피', expected: 12000, actual: 0 },
             { id: 'b6', name: '🍜 행복담', expected: 24000, actual: 0 },
-            { id: 'b7', name: '🍺 서울곱창', expected: 35000, actual: 0 },
+            { id: 'b11', name: '🎨 ACC 인상파 전시 (2인 · 안 보면 0원)', expected: 26000, actual: 0 },
+            { id: 'b5', name: '🥬 산수쌈밥', expected: 22000, actual: 0 },
             { id: 'b8', name: '🍡 창억떡 + 베비에르 포장', expected: 35000, actual: 0 },
-            { id: 'b9', name: '☕ 어론커피', expected: 12000, actual: 0 }
+            { id: 'b12', name: '🛍 1913 송정역시장 간식', expected: 10000, actual: 0 },
+            { id: 'b7', name: '🍺 서울곱창', expected: 35000, actual: 0 }
         ];
+
+        function budgetEntered(id) {
+            var v = state.budget[id];
+            return v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
+        }
 
         window.renderBudgetTable = function() {
             var container = document.getElementById('budget-items-list');
             if (!container) return;
             container.innerHTML = '';
-            var totalExp = 0, totalAct = 0;
+            var totalExp = 0, totalAct = 0, expOfEntered = 0, enteredCount = 0;
 
             for (var index = 0; index < defaultBudgets.length; index++) {
-                var item = { name: defaultBudgets[index].name, expected: defaultBudgets[index].expected, actual: Number(state.budget[defaultBudgets[index].id]) || 0 };
-                totalExp += item.expected;
-                totalAct += item.actual;
+                var base = defaultBudgets[index];
+                var entered = budgetEntered(base.id);
+                var actual = entered ? Number(state.budget[base.id]) : 0;
+                totalExp += base.expected;
+                if (entered) { totalAct += actual; expOfEntered += base.expected; enteredCount++; }
 
+                var actText = entered ? actual.toLocaleString() + '원' : '미입력';
+                var actColor = !entered ? '#94A3B8' : (actual <= base.expected ? '#059669' : '#E11D48');
                 var row = document.createElement('div');
                 row.className = "budget-row";
-                row.innerHTML = '<div style="flex: 1;"><div style="font-weight: 700; color: #334155;">' + item.name + '</div><div style="font-size: 11px; color: #64748B;">예상: ' + item.expected.toLocaleString() + '원 | 실제: <strong style="color: ' + (item.actual > 0 ? '#059669' : '#94A3B8') + '">' + (item.actual > 0 ? item.actual.toLocaleString() + '원' : '미입력') + '</strong></div></div><button onclick="editActualAmount(' + index + ')" class="edit-btn">✏️ 수정</button>';
+                row.innerHTML = '<div style="flex: 1;"><div style="font-weight: 700; color: #334155;">' + base.name + '</div><div style="font-size: 11px; color: #64748B;">예상: ' + base.expected.toLocaleString() + '원 | 실제: <strong style="color: ' + actColor + '">' + actText + '</strong></div></div><button onclick="editActualAmount(' + index + ')" class="edit-btn">✏️ 수정</button>';
                 container.appendChild(row);
             }
 
             var expEl = document.getElementById('total-expected-display');
             var actEl = document.getElementById('total-actual-display');
             if (expEl) expEl.innerText = totalExp.toLocaleString() + '원';
+            var passBudget = document.getElementById('pass-budget');
+            if (passBudget) passBudget.innerText = '예산 약 ' + (Math.round(totalExp / 1000) / 10) + '만원';
             if (actEl) actEl.innerText = totalAct.toLocaleString() + '원';
-            
-            var diff = totalAct - totalExp;
+
+            // 차액은 실제 지출을 입력한 항목끼리만 비교
+            var diff = totalAct - expOfEntered;
             var diffEl = document.getElementById('total-diff-display');
             if (diffEl) {
-                if (totalAct === 0) {
+                if (enteredCount === 0) {
                     diffEl.innerText = '0원';
                     diffEl.style.color = '#64748B';
                 } else if (diff <= 0) {
@@ -1447,16 +1478,19 @@
 
         window.editActualAmount = function(index) {
             var item = defaultBudgets[index];
-            var current = Number(state.budget[item.id]) || 0;
-            var input = prompt('[' + item.name + ']\n실제 지출 금액을 입력해주세요 (원):', current || item.expected);
-            if (input !== null) {
-                var parsed = parseInt(input, 10);
-                if (!isNaN(parsed) && parsed >= 0) {
-                    state.budget[item.id] = parsed;
-                    commit();
-                    window.renderBudgetTable();
-                }
+            var entered = budgetEntered(item.id);
+            var input = prompt('[' + item.name + ']\n실제 지출 금액을 입력해주세요 (원)\n· 안 썼으면 0\n· 비우면 미입력으로 돌아가요', entered ? String(state.budget[item.id]) : String(item.expected));
+            if (input === null) return;
+            var trimmed = input.replace(/[,\s원]/g, '');
+            if (trimmed === '') {
+                delete state.budget[item.id];
+            } else {
+                var parsed = parseInt(trimmed, 10);
+                if (isNaN(parsed) || parsed < 0) return;
+                state.budget[item.id] = parsed;
             }
+            commit();
+            window.renderBudgetTable();
         };
 
         var mapLocations = [
@@ -1556,7 +1590,7 @@
             { group: 'before', text: '온유호텔 1박 예약 확인', done: false },
             { group: 'before', text: 'ACC 문화창조원 전시 일정·휴관일 확인', done: false },
             { group: 'day1', text: '16시 테이블링 25시참숯구이 원격줄서기', done: false },
-            { group: 'day1', text: '송정역 도착 후 택시 잡기', done: false },
+            { group: 'day1', text: '송정역 → 25시 이동 방법 정하기 (카카오맵 확인)', done: false },
             { group: 'day2', text: '체크아웃 전 짐 챙기기', done: false },
             { group: 'day2', text: '창억떡·베비에르 포장 후 보냉백에 넣기', done: false },
             { group: 'day2', text: '22:24 기차 시간 맞춰 송정역 이동', done: false }
@@ -1648,6 +1682,7 @@
             if (!todoInited) {
                 todoInited = true;
                 state = loadLocal();
+                if (migrateTodos(state)) saveLocal();
                 buildReviewUI();
                 pullRemote();
                 setInterval(function() { if (!document.hidden) pullRemote(); }, 5000);
